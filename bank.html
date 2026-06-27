@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Banking System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .card {
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .button {
+            transition: background-color 0.3s ease;
+        }
+        .button:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div id="login-screen" class="w-full max-w-sm card p-8">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">Welcome</h1>
+        <p class="text-center text-gray-500 mb-6">Sign in to your account</p>
+        <form id="login-form" class="space-y-4">
+            <div>
+                <label for="username" class="block text-sm font-medium text-gray-700">Username</label>
+                <input type="text" id="username" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" value="user@example.com">
+            </div>
+            <div>
+                <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+                <input type="password" id="password" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" value="password123">
+            </div>
+            <button type="submit" class="button w-full py-2 px-4 rounded-md text-white bg-indigo-600 hover:bg-indigo-700 font-semibold focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Sign In</button>
+            <p id="login-error" class="text-red-500 text-center text-sm mt-2 hidden">Invalid username or password.</p>
+        </form>
+    </div>
+
+    <div id="dashboard-screen" class="hidden w-full max-w-4xl mx-auto space-y-8">
+        <header class="bg-white shadow-sm p-4 rounded-xl flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-gray-800">Dashboard</h1>
+            <button id="logout-button" class="button py-2 px-4 text-sm font-medium text-white bg-slate-500 rounded-md hover:bg-slate-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-400">Logout</button>
+        </header>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="card p-6">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4">Account Summary</h2>
+                <div class="text-center">
+                    <p class="text-sm text-gray-500">Current Balance</p>
+                    <p id="current-balance" class="text-4xl font-extrabold text-indigo-600 mt-2">$5,000.00</p>
+                </div>
+            </div>
+
+            <div class="card p-6 lg:col-span-2">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4">Transfer Funds</h2>
+                <form id="transfer-form" class="space-y-4">
+                    <div>
+                        <label for="recipient" class="block text-sm font-medium text-gray-700">Recipient Account</label>
+                        <input type="text" id="recipient" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="amount" class="block text-sm font-medium text-gray-700">Amount</label>
+                        <input type="number" id="amount" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+                    <button type="submit" class="button w-full py-2 px-4 rounded-md text-white bg-indigo-600 hover:bg-indigo-700 font-semibold focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Transfer</button>
+                    <p id="transfer-error" class="text-red-500 text-center text-sm mt-2 hidden"></p>
+                </form>
+            </div>
+        </section>
+
+        <section class="card p-6">
+            <h2 class="text-xl font-semibold text-gray-700 mb-4">Transaction History</h2>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactions-body" class="bg-white divide-y divide-gray-200">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginScreen = document.getElementById('login-screen');
+            const dashboardScreen = document.getElementById('dashboard-screen');
+            const loginForm = document.getElementById('login-form');
+            const loginError = document.getElementById('login-error');
+            const logoutButton = document.getElementById('logout-button');
+            const currentBalance = document.getElementById('current-balance');
+            const transferForm = document.getElementById('transfer-form');
+            const transferError = document.getElementById('transfer-error');
+            const transactionsBody = document.getElementById('transactions-body');
+
+            const userData = {
+                username: 'user@example.com',
+                password: 'password123',
+                balance: 5000.00,
+                transactions: [
+                    { id: 1, date: '2023-10-20', description: 'Initial Deposit', amount: 5000.00, type: 'credit' }
+                ]
+            };
+
+            const formatCurrency = (amount) => {
+                return `$${amount.toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, '$1,')}`;
+            };
+
+            const renderDashboard = () => {
+                currentBalance.textContent = formatCurrency(userData.balance);
+                renderTransactions();
+                loginScreen.classList.add('hidden');
+                dashboardScreen.classList.remove('hidden');
+            };
+
+            const renderTransactions = () => {
+                transactionsBody.innerHTML = '';
+                userData.transactions.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(transaction => {
+                    const row = document.createElement('tr');
+                    const amountClass = transaction.type === 'credit' ? 'text-green-600' : 'text-red-600';
+                    const sign = transaction.type === 'credit' ? '+' : '-';
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${transaction.date}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${transaction.description}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm ${amountClass}">${sign}${formatCurrency(transaction.amount)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">${transaction.type}</td>
+                    `;
+                    transactionsBody.appendChild(row);
+                });
+            };
+
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const username = e.target.username.value;
+                const password = e.target.password.value;
+                if (username === userData.username && password === userData.password) {
+                    renderDashboard();
+                    loginError.classList.add('hidden');
+                } else {
+                    loginError.classList.remove('hidden');
+                }
+            });
+
+            logoutButton.addEventListener('click', () => {
+                dashboardScreen.classList.add('hidden');
+                loginScreen.classList.remove('hidden');
+                loginForm.reset();
+                loginError.classList.add('hidden');
+                transferError.classList.add('hidden');
+            });
+
+            transferForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const recipient = e.target.recipient.value.trim();
+                const amount = parseFloat(e.target.amount.value);
+                transferError.classList.add('hidden');
+
+                if (!recipient || isNaN(amount) || amount <= 0) {
+                    transferError.textContent = 'Please enter a valid recipient and amount.';
+                    transferError.classList.remove('hidden');
+                    return;
+                }
+
+                if (amount > userData.balance) {
+                    transferError.textContent = 'Insufficient funds for this transfer.';
+                    transferError.classList.remove('hidden');
+                    return;
+                }
+
+                userData.balance -= amount;
+                const today = new Date().toISOString().slice(0, 10);
+                userData.transactions.push({
+                    id: userData.transactions.length + 1,
+                    date: today,
+                    description: `Transfer to ${recipient}`,
+                    amount: amount,
+                    type: 'debit'
+                });
+
+                renderDashboard();
+                transferForm.reset();
+            });
+
+            renderDashboard();
+        });
+    </script>
+
+</body>
+</html>
